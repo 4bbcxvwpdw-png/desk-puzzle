@@ -1,0 +1,41 @@
+<svg width="540" height="1360" viewBox="0 0 540 1360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6c98a"/>
+      <stop offset="1" stop-color="#d8b56e"/>
+    </linearGradient>
+    <linearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9ce93"/>
+      <stop offset="1" stop-color="#ddbb77"/>
+    </linearGradient>
+    <linearGradient id="interior" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4e6c3"/>
+      <stop offset="1" stop-color="#ecd8a8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ===== TOP HALF: flipped-open cover ===== -->
+  <!-- tab along the outer (top) edge, mirroring the closed sprite -->
+  <path d="M180 40 h180 a10 10 0 0 1 10 10 v34 h-200 v-34 a10 10 0 0 1 10 -10 z"
+        fill="url(#tab)" stroke="#c19a52" stroke-width="2"/>
+  <!-- cover panel -->
+  <rect x="40" y="80" width="460" height="580" rx="16"
+        fill="url(#cover)" stroke="#c19a52" stroke-width="2.5"/>
+  <!-- scored fold line near the outer edge -->
+  <line x1="70" y1="100" x2="70" y2="640" stroke="#c8a561" stroke-width="2" opacity="0.5"/>
+
+  <!-- ===== hinge / spine crease where the two panels meet ===== -->
+  <line x1="40" y1="680" x2="500" y2="680" stroke="#b8944c" stroke-width="3" opacity="0.7"/>
+  <line x1="40" y1="685" x2="500" y2="685" stroke="#d8b56e" stroke-width="2" opacity="0.5"/>
+
+  <!-- ===== BOTTOM HALF: interior panel (documents fan out here) ===== -->
+  <rect x="40" y="700" width="460" height="580" rx="16"
+        fill="url(#interior)" stroke="#c19a52" stroke-width="2.5"/>
+  <!-- inner pocket border -->
+  <rect x="66" y="726" width="408" height="528" rx="10"
+        fill="none" stroke="#dcc38a" stroke-width="1.5" opacity="0.7"/>
+  <!-- faint paper lines suggesting fanned documents -->
+  <line x1="96" y1="800"  x2="444" y2="800"  stroke="#e3d0a0" stroke-width="2" opacity="0.55"/>
+  <line x1="96" y1="860"  x2="444" y2="860"  stroke="#e3d0a0" stroke-width="2" opacity="0.5"/>
+  <line x1="96" y1="920"  x2="444" y2="920"  stroke="#e3d0a0" stroke-width="2" opacity="0.45"/>
+</svg>

@@ -1,0 +1,5 @@
+Model Information:
+* title: Keyboard (CRT desk keyboard drop-in)
+* source: Sketchfab
+* license: Sketchfab Free Standard License
+* requirements: Free for use in creative projects; no attribution required; model may not be redistributed or resold on its own.

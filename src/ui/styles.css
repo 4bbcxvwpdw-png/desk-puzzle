@@ -1,0 +1,1352 @@
+/* HUD + overlay styling. The 3D scene fills the viewport; everything
+   here floats above it. Motion uses springy cubic-beziers and is
+   disabled wholesale under prefers-reduced-motion (bottom of file). */
+
+:root {
+  /* Utopian Scholastic (Round 24): museum-placard chrome — white/cream cards,
+     deep ink text, thin cobalt rules, vivid learning-palette tiers. */
+  --ink: #1f2740;            /* deep ink text on light cards */
+  --ink-soft: #4a5166;       /* muted ink for captions/sub-labels */
+  --ink-on-dark: #f2eede;    /* light text for the few dark surrounds (eyepiece) */
+  --paper: #e8dec6;          /* warm cream page ground */
+  --panel: rgba(249, 243, 229, 0.96); /* warm placard card */
+  --panel-edge: rgba(31, 39, 64, 0.16); /* thin rule */
+  --accent: #7a4fc0;         /* plum (Thirth: no blue) */
+  --accent-ink: #ffffff;     /* text on a cobalt button */
+  --tier-1: #7a4fc0;         /* plum */
+  --tier-2: #d6402f;         /* signal red */
+  --tier-3: #e8a80c;         /* sunny yellow */
+  --tier-4: #159a9e;         /* teal */
+  --serif: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  --sans: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-family: var(--sans);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+#app { position: relative; }
+
+.scene-wrap {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  touch-action: none;
+}
+.scene-wrap:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+/* ── Custom cursor set ──────────────────────────────────────────────
+   One hand-drawn line style across all five cursors: cream stroke
+   (#f0ead9 → %23f0ead9), amber accent (#e8c86a), a dark outline under the
+   stroke for contrast on light desk areas. All are 32×32.
+
+   PRECEDENCE (last rule wins by source order + !important on the last
+   two): default < cursor-point < cursor-hand < is-dragging < cursor-scope.
+   So the scope magnifier beats the closed-hand while carrying a slide over
+   the microscope, and the open hand (grabbable clue) beats a folder point. */
+
+/* 1. Default — a slightly rounded arrow pointer. Hotspot 4 4. */
+.scene-wrap {
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M5 4 L5 24 L11 18 L15 26 L18 24 L14 17 L22 17 Z' fill='%23f0ead9' stroke='%23241f14' stroke-width='1.6' stroke-linejoin='round'/></svg>") 4 4, default;
+}
+
+/* 4. Pointing finger — over the folder. Hotspot 12 6, fallback pointer. */
+.scene-wrap.cursor-point {
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M12 5 Q12 2 15 2 Q18 2 18 5 L18 14 L21 13 Q24 13 24 16 L24 24 Q24 29 18 29 L13 29 Q9 29 8 24 L6 18 Q5 15 8 14 Q10 14 11 16 L12 18 Z' fill='%23f0ead9' stroke='%23241f14' stroke-width='1.6' stroke-linejoin='round'/></svg>") 12 6, pointer;
+}
+
+/* Eyepiece-ready cursor — only appears over the ocular when a slide is seated. */
+.scene-wrap.cursor-eye {
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M3 16 Q8 7 16 7 Q24 7 29 16 Q24 25 16 25 Q8 25 3 16Z' fill='%23f0ead9' stroke='%23241f14' stroke-width='1.8'/><circle cx='16' cy='16' r='5' fill='%237a4fc0' stroke='%23241f14' stroke-width='1.5'/><circle cx='17.5' cy='14.5' r='1.5' fill='white'/></svg>") 16 16, pointer;
+}
+
+/* 2. Open hand — hovering a grabbable clue. Hotspot 16 16, fallback grab. */
+.scene-wrap.cursor-hand {
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M9 15 L9 8 Q9 5 11 5 Q13 5 13 8 L13 13 L14 13 L14 5 Q14 2 16 2 Q18 2 18 5 L18 13 L19 13 L19 5 Q19 2 21 2 Q23 2 23 5 L23 14 L24 14 L24 9 Q24 6 26 6 Q28 6 28 9 L28 21 Q28 29 20 29 L15 29 Q10 29 8 24 L5 17 Q4 14 7 13 Q9 13 10 15 Z' fill='%23f0ead9' stroke='%23241f14' stroke-width='1.6' stroke-linejoin='round'/></svg>") 16 16, grab;
+}
+
+/* 3. Closed hand / fist — while carrying an item. Hotspot 16 16, grabbing. */
+.scene-wrap.is-dragging {
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M8 16 Q7 13 10 12 L11 12 Q10 10 12 9 Q14 8 15 10 Q15 8 17 8 Q19 8 19 10 Q20 8 22 9 Q23 10 23 12 L24 13 Q26 13 26 16 L26 22 Q26 28 19 28 L15 28 Q9 28 8 22 Z' fill='%23f0ead9' stroke='%23241f14' stroke-width='1.6' stroke-linejoin='round'/><path d='M11 13 L23 13' fill='none' stroke='%23241f14' stroke-width='1.2' stroke-linecap='round' opacity='0.55'/></svg>") 16 16, grabbing !important;
+}
+
+/* 5. Magnifier — carrying a slide over the microscope. Hotspot 13 13,
+   fallback zoom-in. Restyled to the set: cream ring, amber lens dot, dark
+   outline. Placed AFTER .is-dragging so it wins over the closed hand. */
+.scene-wrap.cursor-scope {
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><circle cx='13' cy='13' r='8.5' fill='none' stroke='%23241f14' stroke-width='4.5'/><circle cx='13' cy='13' r='8.5' fill='none' stroke='%23f0ead9' stroke-width='3'/><line x1='19' y1='19' x2='28' y2='28' stroke='%23241f14' stroke-width='5.5' stroke-linecap='round'/><line x1='19' y1='19' x2='28' y2='28' stroke='%23f0ead9' stroke-width='4' stroke-linecap='round'/><circle cx='13' cy='13' r='3' fill='%237a4fc0'/></svg>") 13 13, zoom-in !important;
+}
+.scene-canvas { display: block; width: 100%; height: 100%; }
+
+/* ── HUD chrome ─────────────────────────────────────────────────── */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* children opt back in */
+  color: var(--ink);
+}
+.hud button { pointer-events: auto; }
+
+.hud-top {
+  --ink: #f0ead9;
+  --panel: rgba(24, 26, 30, 0.92);
+  --panel-edge: rgba(240, 234, 217, 0.18);
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 20px;
+  background: linear-gradient(180deg, rgba(17, 20, 27, 0.96) 0%, rgba(17, 20, 27, 0.76) 58%, rgba(17, 20, 27, 0) 100%);
+}
+.hud-title {
+  font-family: var(--serif);
+  font-size: 23px;
+  letter-spacing: 0.02em;
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pips { display: flex; gap: 8px; margin-left: auto; }
+.pip {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgba(31, 39, 64, 0.3);
+  transition: transform 0.4s var(--spring), background 0.3s, box-shadow 0.3s;
+}
+.pip.spent {
+  background: rgba(31, 39, 64, 0.16);
+  box-shadow: none;
+  transform: scale(0.6);
+}
+
+.hud-btn {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(31, 39, 64, 0.12);
+  transition: transform 0.25s var(--spring), background 0.2s, box-shadow 0.3s;
+}
+.hud-btn:hover:not(:disabled) { transform: translateY(-2px); background: #fdf8ec; box-shadow: 0 4px 12px rgba(31, 39, 64, 0.18); }
+.hud-top .hud-btn:hover:not(:disabled),
+.pe-root .hud-btn:hover:not(:disabled) {
+  background: rgba(44, 48, 56, 0.96);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+}
+.hud-btn:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+.hud-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hud-btn:disabled { opacity: 0.45; cursor: default; }
+.hud-btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 700;
+  padding: 12px 26px;
+  font-size: 17px;
+}
+
+/* ── 2D staging panel (replaces the old 3D tray) ────────────────── */
+
+.group-panel {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 18px 14px;
+  /* Staged clues are DOM labels inside the slots, so this can stay fully
+     opaque without hiding WebGL content or allowing scene props through. */
+  background: #171a22;
+  pointer-events: auto;
+}
+.panel-boxes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+/* Hint sits BELOW the boxes (billboarded items float above the boxes). */
+.panel-hint {
+  font-size: 11px;
+  opacity: 0.5;
+  color: #d8d6cf;
+  letter-spacing: 0.03em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.group-box {
+  background: #232833;
+  color: #f2efe4;
+  border: 1px solid #4d5668;
+  border-radius: 10px;
+  padding: 7px 9px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s, background 0.15s, transform 0.3s var(--spring), opacity 0.3s ease;
+}
+
+/* ── HUD entrance / exit choreography (CRT menu ↔ desk) ──────────────
+   Conceal is driven from the PERSISTENT parents (hud-top / group-panel) so
+   renderPanel rebuilding the box children never clears it. Hidden state:
+   the bar tucked up, the boxes dropped down, both non-interactive. */
+.hud-top { transition: opacity 0.45s var(--spring), transform 0.45s var(--spring); }
+.hud-top.hud-conceal { opacity: 0; transform: translateY(-14px); }
+.group-panel { transition: opacity 0.18s ease, transform 0.18s ease; }
+.group-panel.hud-conceal { opacity: 0; transform: translateY(22px); }
+/* Fully inert while concealed (buttons opt pointer-events back on otherwise). */
+.hud-top.hud-conceal, .hud-top.hud-conceal button,
+.group-panel.hud-conceal, .group-panel.hud-conceal button,
+.group-panel.hud-conceal .slot { pointer-events: none; }
+
+/* Entrance: fade + slide over ~0.45s, boxes staggered left→right (~60ms). */
+.hud-entering .group-box {
+  transition: transform 0.45s var(--spring), opacity 0.45s var(--spring);
+}
+.hud-entering .panel-boxes .group-box:nth-child(1) { transition-delay: 0.04s; }
+.hud-entering .panel-boxes .group-box:nth-child(2) { transition-delay: 0.10s; }
+.hud-entering .panel-boxes .group-box:nth-child(3) { transition-delay: 0.16s; }
+.hud-entering .panel-boxes .group-box:nth-child(4) { transition-delay: 0.22s; }
+
+/* Exit: quick uniform fade + slide, ~0.18s, no stagger. */
+.hud-leaving .hud-top,
+.hud-leaving .group-box {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition-delay: 0s;
+}
+.group-box.drop {
+  border-color: var(--accent);
+  background: #302842;
+  box-shadow: 0 0 0 2px var(--accent) inset, 0 8px 20px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3px);
+}
+.group-box.solved { border-left: 6px solid var(--ink); opacity: 0.96; }
+.group-box.solved.tier-1 { border-left-color: var(--tier-1); }
+.group-box.solved.tier-2 { border-left-color: var(--tier-2); }
+.group-box.solved.tier-3 { border-left-color: var(--tier-3); }
+.group-box.solved.tier-4 { border-left-color: var(--tier-4); }
+.group-box.shake { animation: gbShake 0.45s ease-in-out; }
+@keyframes gbShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.gb-head { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+.group-box.solved .gb-head { opacity: 1; font-weight: 700; }
+/* Solved-box explanation: one line, ellipsis, full text in the title. */
+.gb-expl {
+  font-size: 11px;
+  opacity: 0.8;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gb-slots { display: flex; gap: 5px; min-height: 40px; }
+/* Filled slots carry compact text labels; staged 3D copies are hidden. */
+.slot {
+  flex: 1;
+  border: 1px dashed rgba(242, 239, 228, 0.32);
+  border-radius: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button.slot { font: inherit; color: #f2efe4; background: #191d25; cursor: pointer; }
+button.slot:disabled { cursor: default; }
+.slot.filled {
+  border-style: solid;
+  border-color: rgba(242, 239, 228, 0.48);
+  background: #191d25;
+}
+button.slot.filled:hover:not(:disabled) { background: #312944; }
+.slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Legacy dot retained in markup but hidden in favor of the readable label. */
+.slot-dot {
+  display: none;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(242, 239, 228, 0.55);
+}
+.slot-label {
+  max-width: 100%;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f2efe4;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* The specific slot under the drag pointer. */
+.slot.drop {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(122, 79, 192, 0.4);
+}
+.gb-lock { font-size: 12px; padding: 5px 10px; align-self: stretch; }
+.gb-lock.ready {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 700;
+  animation: readyPulse 1.1s ease-in-out infinite;
+}
+@keyframes readyPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(122, 79, 192, 0.5); }
+  55% { box-shadow: 0 0 0 10px rgba(122, 79, 192, 0); }
+}
+
+/* ── result banners (used only on the results overlay) ──────────── */
+
+.banner {
+  background: var(--panel);
+  border-left: 6px solid var(--ink);
+  border-radius: 8px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  transition: transform 0.55s var(--spring), opacity 0.35s ease;
+}
+.banner.in, .banner.static { opacity: 1; transform: none; }
+.banner strong { letter-spacing: 0.05em; }
+.banner span { font-size: 13px; opacity: 0.85; }
+.banner.tier-1 { border-left-color: var(--tier-1); }
+.banner.tier-2 { border-left-color: var(--tier-2); }
+.banner.tier-3 { border-left-color: var(--tier-3); }
+.banner.tier-4 { border-left-color: var(--tier-4); }
+.banner.missed { opacity: 0.75; border-style: dashed; }
+
+/* ── toast, info bubble, stamp ──────────────────────────────────── */
+
+.toast {
+  position: absolute;
+  bottom: 185px; left: 50%;
+  translate: -50% 0;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  padding: 8px 18px;
+  border-radius: 20px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.4s var(--spring);
+}
+.toast.show { opacity: 1; transform: none; }
+
+/* ── 2D hover info bubble (replaces the old tooltip) ────────────── */
+.info-bubble {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 60;
+  max-width: 280px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  /* Placard: a thin cobalt top rule caps the white card. */
+  border-top: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 9px 12px;
+  color: var(--ink);
+  box-shadow: 0 8px 22px rgba(31, 39, 64, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: center;
+  transition: opacity 0.16s ease, transform 0.24s var(--spring);
+}
+.info-bubble.show { opacity: 1; transform: none; }
+.info-bubble .ib-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.info-bubble .ib-text {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  opacity: 1;
+  margin-top: 3px;
+}
+.info-bubble .ib-image {
+  display: block;
+  max-width: 100%;
+  max-height: 140px;
+  margin-top: 6px;
+  border-radius: 6px;
+}
+/* ── image-dominant bubble (info.image present) ─────────────────────
+   The bubble wraps the image at its true height (set inline by JS); the
+   width-clamp does NOT apply. The caption sits under the image, styled
+   smaller/dimmer, and is capped (max-width set in JS) to the image width. */
+.info-bubble.image-bubble {
+  width: max-content !important;
+  max-width: none !important;
+}
+.info-bubble.image-bubble .ib-image {
+  max-width: none;
+  max-height: none;
+  width: auto;
+  margin-top: 0;
+}
+.info-bubble.image-bubble .ib-caption {
+  margin-top: 7px;
+}
+.info-bubble.image-bubble .ib-title {
+  font-size: 12.5px;
+}
+.info-bubble.image-bubble .ib-text {
+  font-size: 11px;
+  opacity: 0.72;
+}
+/* Diamond tail — positioned along the near edge by infoBubble.ts. */
+.info-bubble .bubble-tail {
+  position: absolute;
+  width: 11px; height: 11px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.stamp {
+  position: absolute;
+  bottom: 28vh; left: 50%;
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 6px 28px;
+  border: 6px solid currentColor;
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+.stamp.correct { color: #86c67c; }
+.stamp.wrong { color: #d16a5f; }
+.stamp.play { animation: stampIn 0.85s cubic-bezier(0.22, 1.6, 0.4, 1) forwards; }
+@keyframes stampIn {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(2.4) rotate(-14deg); }
+  35% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-8deg); }
+  75% { opacity: 1; transform: translate(-50%, 0) scale(1.02) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(-50%, 0) scale(1) rotate(-8deg); }
+}
+
+/* ── overlays ───────────────────────────────────────────────────── */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(38, 42, 54, 0.4);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  pointer-events: none;
+}
+.overlay.show {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease;
+  pointer-events: auto;
+}
+.overlay-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 14px;
+  padding: 30px 34px;
+  width: min(520px, 88vw);
+  max-height: 84vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform: translateY(16px) scale(0.97);
+  transition: transform 0.5s var(--spring);
+}
+.overlay.show .overlay-card { transform: none; }
+.overlay-card {
+  /* A thin cobalt keyline caps the placard card. */
+  border-top: 4px solid var(--accent);
+}
+.overlay-card h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.overlay-card p { margin: 0; line-height: 1.5; color: var(--ink-soft); }
+.results-sub { font-size: 14px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── boot loading overlay (desk-pose deep links / preview) ──────────────
+   Round 24: a cream CD-ROM edutainment loader echoing the CRT loading screen —
+   serif masthead, cobalt bar + rule, ink text on a warm paper bed. */
+.load-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(232, 222, 198, 0.96);
+  opacity: 0;
+  transition: opacity 0.35s var(--spring);
+  pointer-events: auto;
+}
+.load-overlay.show { opacity: 1; }
+.load-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(440px, 78vw);
+  color: var(--ink);
+}
+.load-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.load-bar {
+  width: 100%;
+  height: 18px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 3px;
+  background: rgba(31, 39, 64, 0.06);
+  overflow: hidden;
+}
+.load-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.35s ease;
+}
+.load-pct {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+.load-task {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+/* ── dev Puzzle Creator (?editor) — reuses the game's CSS vars + font ── */
+.pe-root {
+  /* Keep the editor on its original Scholastic dark palette independently of
+     the brighter in-game placard variables introduced later. */
+  --ink: #f0ead9;
+  --panel: rgba(24, 26, 30, 0.86);
+  --panel-edge: rgba(240, 234, 217, 0.14);
+  --accent: #e8c86a;
+  --accent-ink: #221c0c;
+  --tier-1: #d9c874;
+  --tier-2: #9dbb6d;
+  --tier-3: #7fa8c9;
+  --tier-4: #b48ac2;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: #23262b;
+  color: var(--ink);
+  padding-bottom: 44px;
+}
+.pe-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-edge);
+  backdrop-filter: blur(4px);
+}
+.pe-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+.pe-field > span { opacity: 0.7; letter-spacing: 0.04em; text-transform: uppercase; }
+.pe-input, .pe-textarea, .pe-select {
+  font: inherit;
+  color: var(--ink);
+  background: rgba(12, 13, 16, 0.5);
+  border: 1px solid var(--panel-edge);
+  border-radius: 7px;
+  padding: 6px 9px;
+}
+.pe-textarea { resize: vertical; }
+.pe-input:focus, .pe-textarea:focus, .pe-select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pe-valid { font-size: 12px; padding: 6px 10px; border-radius: 7px; max-width: 360px; align-self: center; }
+.pe-valid.ok { color: #86c67c; }
+.pe-valid.bad { color: #e79b8f; white-space: pre-wrap; max-height: 120px; overflow-y: auto; }
+.pe-btns { display: flex; gap: 7px; margin-left: auto; flex-wrap: wrap; align-items: center; }
+.pe-btn { font-size: 12px; padding: 7px 12px; }
+.pe-load-panel {
+  position: sticky;
+  top: 62px;
+  z-index: 6;
+  margin: 10px 18px 0;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pe-load-panel.hidden { display: none; }
+.pe-caps { display: flex; gap: 8px; padding: 12px 18px 4px; flex-wrap: wrap; }
+.pe-cap {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+}
+.pe-cap.over { color: #221c0c; background: #d16a5f; border-color: #d16a5f; font-weight: 600; }
+.pe-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 8px 18px;
+}
+@media (max-width: 960px) { .pe-body { grid-template-columns: 1fr; } }
+.pe-group {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-left: 6px solid var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pe-group.tier-1 { border-left-color: var(--tier-1); }
+.pe-group.tier-2 { border-left-color: var(--tier-2); }
+.pe-group.tier-3 { border-left-color: var(--tier-3); }
+.pe-group.tier-4 { border-left-color: var(--tier-4); }
+.pe-group-head { display: flex; gap: 10px; align-items: flex-end; }
+.pe-group-head .pe-field:first-child { flex: 1; }
+.pe-group-body { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── collapsible headers (groups + items) ── */
+.pe-group-header, .pe-item-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  user-select: none;
+}
+.pe-group-header:focus-visible, .pe-item-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.pe-chevron { width: 12px; opacity: 0.75; font-size: 11px; }
+.pe-group-header-name { font-weight: 700; font-size: 14px; flex: 1; }
+.pe-group-count { font-size: 11px; opacity: 0.65; }
+.pe-tier-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  color: #221c0c;
+  background: var(--ink);
+}
+.pe-tier-chip.tier-1 { background: var(--tier-1); }
+.pe-tier-chip.tier-2 { background: var(--tier-2); }
+.pe-tier-chip.tier-3 { background: var(--tier-3); }
+.pe-tier-chip.tier-4 { background: var(--tier-4); }
+.pe-valid-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #6b6f77;
+  flex: 0 0 auto;
+}
+.pe-valid-dot.ok { background: #86c67c; }
+.pe-valid-dot.bad { background: #d16a5f; }
+
+.pe-item {
+  border: 1px solid var(--panel-edge);
+  border-radius: 9px;
+  padding: 9px;
+  background: rgba(12, 13, 16, 0.28);
+}
+.pe-item-header-label { font-weight: 600; font-size: 12.5px; flex: 1; }
+.pe-item-header-label.empty { font-weight: 400; opacity: 0.5; font-style: italic; }
+.pe-item-header-zone { font-size: 10.5px; opacity: 0.6; letter-spacing: 0.03em; }
+.pe-item-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 9px;
+}
+.pe-item-body .pe-span2 { grid-column: 1 / -1; }
+.pe-bubble-size {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.pe-num { width: 84px; }
+.pe-img-drop {
+  grid-column: 1 / -1;
+  border: 1px dashed var(--panel-edge);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.pe-img-drop.drag { border-color: var(--accent); background: rgba(60, 55, 36, 0.5); }
+.pe-thumb { max-width: 54px; max-height: 54px; border-radius: 5px; display: block; }
+.pe-img-warn { color: #e7b45f; font-size: 11px; }
+.pe-appear {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.pe-appear-default { display: inline-flex; align-items: center; gap: 4px; }
+.pe-required::after { content: ' *'; color: #e79b8f; }
+.pe-hint { font-size: 11px; opacity: 0.7; }
+
+/* ── dev Sound Studio (?sounds) — reuses the game's CSS vars + font ── */
+.ss-root {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: #23262b;
+  color: var(--ink);
+  padding: 0 0 44px;
+  font-size: 13px;
+}
+.ss-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-edge);
+  backdrop-filter: blur(4px);
+}
+.ss-title { font-weight: 700; letter-spacing: 0.14em; font-size: 15px; }
+.ss-totals { font-size: 12px; opacity: 0.75; }
+.ss-totals.over { color: #e79b8f; opacity: 1; font-weight: 600; }
+.ss-hint { font-size: 11px; opacity: 0.6; margin-left: auto; }
+.ss-export { font-size: 13px; }
+
+.ss-section { padding: 6px 18px 0; }
+.ss-section-head {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  opacity: 0.6;
+  margin: 14px 0 6px;
+}
+.ss-row {
+  display: grid;
+  grid-template-columns: 180px 40px 78px 1fr 120px 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(240, 234, 217, 0.08);
+}
+.ss-name { font-weight: 600; font-size: 12.5px; }
+.ss-cat { font-size: 10.5px; opacity: 0.55; letter-spacing: 0.03em; }
+.ss-play { padding: 5px 0; }
+.ss-chip {
+  font-size: 10.5px;
+  text-align: center;
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--panel-edge);
+  background: rgba(12, 13, 16, 0.4);
+  opacity: 0.8;
+}
+.ss-chip.custom {
+  color: #221c0c;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  opacity: 1;
+}
+.ss-drop {
+  border: 1px dashed var(--panel-edge);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11px;
+  opacity: 0.8;
+  cursor: pointer;
+  text-align: center;
+}
+.ss-drop:hover { border-color: rgba(240, 234, 217, 0.4); }
+.ss-drop.drag { border-color: var(--accent); background: rgba(60, 55, 36, 0.5); opacity: 1; }
+.ss-warn { font-size: 11px; color: #e7b45f; text-align: right; }
+.ss-revert { padding: 5px 0; font-size: 12px; }
+
+/* ── dev Asset Studio (?sounds / ?assets) — tab shell ───────────── */
+.as-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #23262b;
+  color: var(--ink);
+}
+.as-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 18px 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-edge);
+}
+.as-tab {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 9px 9px 0 0;
+  padding: 9px 22px;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.as-tab:hover { opacity: 0.85; }
+.as-tab.active {
+  opacity: 1;
+  background: #23262b;
+  border-color: var(--panel-edge);
+  color: var(--accent);
+}
+.as-body { position: relative; flex: 1; min-height: 0; }
+.as-panel { position: absolute; inset: 0; }
+/* Inside a tab panel the Sound Studio root fills the panel, not the page. */
+.as-panel .ss-root { position: absolute; inset: 0; }
+
+/* ── dev Asset Studio: Textures tab ─────────────────────────────── */
+.tx-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 14px;
+  padding: 14px 18px;
+  font-size: 13px;
+}
+.tx-left {
+  flex: 1 1 46%;
+  min-width: 420px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.tx-right {
+  flex: 1 1 54%;
+  min-width: 0;
+  display: flex;
+}
+.tx-preview-pane {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  background: #1d2024;
+  border: 1px solid var(--panel-edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.tx-header { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.tx-export { font-size: 13px; }
+.tx-totals { font-size: 12px; opacity: 0.75; }
+.tx-hint { font-size: 11px; opacity: 0.6; margin-bottom: 10px; }
+.tx-row {
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 9px 12px;
+  margin-bottom: 8px;
+}
+.tx-row.over { border-color: #e7b45f; }
+.tx-row.over .tx-size { color: #e7b45f; font-weight: 600; }
+.tx-row-head { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+.tx-row-label { font-weight: 600; font-size: 12.5px; flex: 1; }
+.tx-chip {
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--panel-edge);
+  background: rgba(12, 13, 16, 0.4);
+  opacity: 0.8;
+}
+.tx-chip.custom {
+  color: #221c0c;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  opacity: 1;
+}
+.tx-size { font-size: 11px; opacity: 0.7; }
+.tx-slots { display: flex; gap: 8px; }
+.tx-slot-wrap { position: relative; flex: 1; display: flex; align-items: stretch; }
+.tx-slot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  border: 1px dashed var(--panel-edge);
+  border-radius: 8px;
+  font-size: 10.5px;
+  opacity: 0.8;
+  cursor: pointer;
+  text-align: center;
+  padding: 4px;
+}
+.tx-slot:hover { border-color: rgba(240, 234, 217, 0.4); }
+.tx-slot.drag { border-color: var(--accent); background: rgba(60, 55, 36, 0.5); opacity: 1; }
+.tx-slot.has { border-style: solid; border-color: rgba(232, 200, 106, 0.55); opacity: 1; }
+.tx-thumb { max-width: 44px; max-height: 32px; border-radius: 4px; display: block; }
+.tx-clear {
+  position: absolute;
+  top: -6px; right: -6px;
+  width: 18px; height: 18px;
+  padding: 0;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink);
+  background: rgba(44, 48, 56, 0.95);
+  border: 1px solid var(--panel-edge);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.tx-clear:hover { background: #d16a5f; color: #221c0c; }
+.tx-tiling {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 11px;
+  opacity: 0.9;
+}
+.tx-num {
+  width: 64px;
+  font: inherit;
+  color: var(--ink);
+  background: rgba(12, 13, 16, 0.5);
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.tx-env-row { border-color: rgba(232, 200, 106, 0.35); }
+.tx-env { display: flex; align-items: center; gap: 10px; }
+.tx-env .tx-slot-wrap { flex: 0 0 150px; }
+.tx-intensity { flex: 1; max-width: 180px; }
+
+/* ── reduced motion: collapse everything to instant ─────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .lock-btn.ready { animation: none; box-shadow: 0 0 0 4px rgba(232, 200, 106, 0.5); }
+}
+
+/* ── dev Puzzle Creator: split-screen live preview (Round 12) ────────── */
+.pe-split {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 0 18px;
+}
+.pe-left {
+  flex: 1 1 45%;
+  min-width: 460px;
+}
+/* The left column is narrow — stack item cards in one column. */
+.pe-left .pe-body { grid-template-columns: 1fr; padding: 8px 0; }
+.pe-left .pe-caps { padding: 12px 0 4px; }
+.pe-right {
+  position: sticky;
+  top: 72px;
+  flex: 1 1 55%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+.pe-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.pe-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.pe-toggle input:disabled { cursor: default; }
+.pe-toggle:has(input:disabled) { opacity: 0.5; cursor: default; }
+.pe-preview-note { opacity: 0.5; margin-left: auto; }
+.pe-preview-pane {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 130px);
+  min-height: 520px;
+  background: #23262b;
+  border: 1px solid var(--panel-edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pe-preview-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+  background: rgba(20, 22, 26, 0.86);
+  color: var(--ink);
+}
+.pe-preview-overlay.hidden { display: none; }
+/* Notice chip: preview booted with placeholder patches. */
+.pe-preview-chip {
+  position: absolute;
+  top: 10px; left: 10px;
+  z-index: 45;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #221c0c;
+  background: #e8c86a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.pe-preview-chip.hidden { display: none; }
+.pe-preview-overlay-title { font-size: 15px; font-weight: 600; color: #e79b8f; }
+.pe-preview-overlay-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  opacity: 0.8;
+  text-align: left;
+  max-width: 90%;
+}
+.pe-hint { font-size: 11px; opacity: 0.55; margin-top: -2px; }
+
+/* ── show-all-bubbles edit layer ────────────────────────────────────── */
+.bubble-edit-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none; /* only the bubbles opt back in */
+}
+.info-bubble.edit-bubble {
+  pointer-events: auto;
+  border: 1px solid var(--accent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(232, 200, 106, 0.35);
+}
+.edit-bubble .ib-title,
+.edit-bubble .ib-text {
+  outline: none;
+  cursor: text;
+  min-height: 1em;
+}
+/* contenteditable placeholder for empty title/text regions */
+.edit-bubble .ib-title:empty::before,
+.edit-bubble .ib-text:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.4;
+}
+.edit-bubble .eb-image-wrap { position: relative; display: inline-block; }
+.edit-bubble .eb-width-handle {
+  position: absolute;
+  top: 0; right: -3px;
+  width: 8px; height: 100%;
+  cursor: ew-resize;
+  border-radius: 0 8px 8px 0;
+}
+.edit-bubble .eb-width-handle:hover { background: rgba(232, 200, 106, 0.25); }
+/* Bottom-edge = bubble height (min-height). */
+.edit-bubble .eb-height-handle {
+  position: absolute;
+  left: 0; bottom: -3px;
+  width: 100%; height: 8px;
+  cursor: ns-resize;
+  border-radius: 0 0 8px 8px;
+}
+.edit-bubble .eb-height-handle:hover { background: rgba(232, 200, 106, 0.25); }
+/* Bottom-right corner = width + height together. */
+.edit-bubble .eb-corner-handle {
+  position: absolute;
+  right: -3px; bottom: -3px;
+  width: 14px; height: 14px;
+  cursor: nwse-resize;
+  border-radius: 0 0 8px 0;
+  background: linear-gradient(135deg, transparent 45%, rgba(232, 200, 106, 0.7) 45%, rgba(232, 200, 106, 0.7) 60%, transparent 60%);
+}
+.edit-bubble .eb-corner-handle:hover { background: linear-gradient(135deg, transparent 40%, rgba(232, 200, 106, 0.95) 40%); }
+/* Image resize = a visible grip bar sitting on the image's bottom edge. */
+.edit-bubble .eb-img-handle {
+  position: absolute;
+  left: 50%; bottom: 2px;
+  transform: translateX(-50%);
+  width: 40px; height: 8px;
+  cursor: ns-resize;
+  border-radius: 4px;
+  background: rgba(232, 200, 106, 0.55);
+  border: 1px solid rgba(20, 22, 26, 0.5);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.edit-bubble .eb-img-handle:hover { background: rgba(232, 200, 106, 0.95); }
+.edit-bubble .eb-foot {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-style: italic;
+  opacity: 0.55;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   EYEPIECE VIEW (Round 21) — first-person microscope overlay
+   ══════════════════════════════════════════════════════════════════ */
+.eyepiece-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.96);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+}
+.eyepiece-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.eyepiece-overlay.instant { transition: none; }
+
+.eyepiece-circle {
+  position: relative;
+  width: min(66vmin, 680px);
+  height: min(66vmin, 680px);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0a120c;
+  box-shadow:
+    0 0 0 3px rgba(20, 22, 26, 0.9),
+    0 0 0 5px rgba(176, 141, 62, 0.5),
+    0 0 90px rgba(0, 0, 0, 0.9);
+  cursor: grab;
+  touch-action: none;
+}
+.eyepiece-circle.grabbing { cursor: grabbing; }
+
+.eyepiece-content {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  will-change: transform;
+}
+.eyepiece-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Subtle in-circle vignette + a very faint chromatic rim for lens cohesion. */
+.eyepiece-vignette {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.32) 84%, rgba(0, 0, 0, 0.72) 100%);
+  box-shadow:
+    inset 0 0 14px 3px rgba(0, 0, 0, 0.55),
+    inset 2px 0 6px rgba(90, 160, 255, 0.10),
+    inset -2px 0 6px rgba(255, 110, 90, 0.10);
+}
+
+/* Lazy-load shimmer: phosphor-styled "DEVELOPING…" while the photo is in flight. */
+.eyepiece-shimmer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 20px/1 ui-monospace, "SFMono-Regular", monospace;
+  letter-spacing: 0.22em;
+  color: rgba(150, 255, 175, 0.85);
+  text-shadow: 0 0 12px rgba(120, 240, 160, 0.7);
+  background: rgba(10, 18, 12, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.eyepiece-shimmer.show {
+  opacity: 1;
+  animation: eyepiece-pulse 1.1s ease-in-out infinite;
+}
+@keyframes eyepiece-pulse {
+  0%, 100% { text-shadow: 0 0 6px rgba(120, 240, 160, 0.4); }
+  50% { text-shadow: 0 0 18px rgba(120, 240, 160, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyepiece-shimmer.show { animation: none; }
+}
+
+.eyepiece-caption {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  /* The eyepiece keeps its dark surround, so the caption needs light text. */
+  color: var(--ink-on-dark);
+  opacity: 0.92;
+  white-space: nowrap;
+}
+
+.eyepiece-controls {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.eyepiece-objectives {
+  position: absolute;
+  left: 24px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid rgba(210, 190, 140, 0.42);
+  border-radius: 8px;
+  background: rgba(15, 18, 16, 0.9);
+}
+.objective-label, .focus-label { color: #c9b983; font: 700 10px/1 var(--sans); letter-spacing: 0.12em; }
+.objective-btn {
+  min-width: 42px;
+  padding: 8px 7px;
+  border: 1px solid #665f4a;
+  border-radius: 5px;
+  background: #24251f;
+  color: #f2efe4;
+  font: 700 12px/1 var(--sans);
+}
+.objective-btn.active { background: #7a4fc0; border-color: #a98ae0; box-shadow: 0 0 0 2px rgba(122,79,192,.28); }
+.focus-knob {
+  width: 46px;
+  height: 46px;
+  border: 2px ridge #9b8d63;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#24251f 0 8deg, #4a493e 8deg 13deg);
+  color: #fff;
+  font: 700 18px/1 var(--sans);
+  box-shadow: 0 5px 12px rgba(0,0,0,.5);
+}
+.focus-knob span { display: none; }
+
+@media (max-width: 720px), (max-height: 620px) {
+  .eyepiece-objectives { left: 10px; top: 10px; padding: 6px; gap: 4px; }
+  .objective-label { display: none; }
+  .objective-btn { min-width: 36px; padding: 7px 5px; }
+  .eyepiece-caption { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
+  .eyepiece-controls { bottom: 12px; }
+  .focus-label { display: none; }
+  .focus-knob { width: 40px; height: 40px; }
+  .group-panel { padding-inline: 8px; }
+  .panel-boxes { gap: 5px; }
+  .group-box { padding-inline: 5px; }
+}
+.eyepiece-btn { min-width: 44px; }
+.eyepiece-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  font-size: 20px;
+  line-height: 1;
+  min-width: 42px;
+}

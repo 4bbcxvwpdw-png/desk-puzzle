@@ -1,0 +1,35 @@
+<svg width="540" height="680" viewBox="0 0 540 680" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6c98a"/>
+      <stop offset="1" stop-color="#d8b56e"/>
+    </linearGradient>
+    <linearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ddbb77"/>
+      <stop offset="1" stop-color="#e9ce93"/>
+    </linearGradient>
+  </defs>
+
+  <!-- back leaf: bottom edge above the protrusion line so tab + papers can peek below it -->
+  <rect x="44" y="56" width="452" height="498" rx="14"
+        fill="#c9a25c" transform="rotate(-1 270 305)"/>
+
+  <!-- papers peeking out from the bottom (open) edge -->
+  <rect x="86"  y="540" width="372" height="62" rx="3" fill="#fbf7ec" stroke="#e7ddc4" stroke-width="1"/>
+  <rect x="104" y="544" width="332" height="56" rx="3" fill="#f5eed9" stroke="#e7ddc4" stroke-width="1"/>
+  <rect x="74"  y="546" width="404" height="54" rx="3" fill="#fdfaf1" stroke="#e7ddc4" stroke-width="1"/>
+
+  <!-- main front cover (covers the tops of the tab + papers) -->
+  <rect x="40" y="60" width="460" height="500" rx="16"
+        fill="url(#cover)" stroke="#c19a52" stroke-width="2.5"/>
+
+  <!-- tab sticking OUT from the bottom edge, same side as the papers -->
+  <path d="M168 548 h204 v40 a12 12 0 0 1 -12 12 h-180 a12 12 0 0 1 -12 -12 v-40 z"
+        fill="url(#tab)" stroke="#c19a52" stroke-width="2.5"/>
+
+  <!-- subtle scored fold line near the spine (left edge) -->
+  <line x1="70" y1="80" x2="70" y2="540" stroke="#c8a561" stroke-width="2" opacity="0.6"/>
+
+  <!-- faint horizontal crease for tactility -->
+  <line x1="90" y1="315" x2="470" y2="307" stroke="#cba965" stroke-width="1.5" opacity="0.35"/>
+</svg>

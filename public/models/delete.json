@@ -1,0 +1,214 @@
+{
+  "zones": [
+    {
+      "id": "corkboard",
+      "position": [
+        -8.842538704914773,
+        5.841441567475974,
+        -4.86
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "arranger": "grid",
+      "itemStyle": "sticky",
+      "capacity": 6,
+      "scale": 1.5400000000000005
+    },
+    {
+      "id": "folder",
+      "position": [
+        -6.578197726606494,
+        0,
+        2.103130918527439
+      ],
+      "rotation": [
+        0,
+        1.45,
+        0
+      ],
+      "arranger": "fan",
+      "itemStyle": "document",
+      "capacity": 5
+    },
+    {
+      "id": "rack",
+      "position": [
+        0.6721480463048108,
+        0,
+        1.6337002482389942
+      ],
+      "rotation": [
+        0,
+        -1.3877787807814457e-17,
+        0
+      ],
+      "arranger": "row",
+      "itemStyle": "tile",
+      "capacity": 6
+    },
+    {
+      "id": "tubes",
+      "position": [
+        -6.660878755507459,
+        0,
+        -0.39191567173275654
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "arranger": "tubes",
+      "itemStyle": "tube",
+      "capacity": 4
+    },
+    {
+      "id": "deskCards",
+      "position": [
+        -2.6,
+        0,
+        2.6
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "arranger": "scatter",
+      "itemStyle": "card",
+      "capacity": 4
+    }
+  ],
+  "monitor": {
+    "position": [
+      0.4564340107002477,
+      0,
+      -3.415737362581427
+    ],
+    "rotation": [
+      0,
+      0.009999999999999995,
+      0
+    ],
+    "scale": 1,
+    "screenFit": {
+      "x": 0.01,
+      "y": 4.95,
+      "z": 3.63,
+      "w": 5.77,
+      "h": 4.19,
+      "rx": -0.07853981633974483,
+      "ry": 0,
+      "rz": 0
+    }
+  },
+  "microscope": {
+    "position": [
+      7.201491223203338,
+      0,
+      1.6379714765481057
+    ],
+    "rotationY": -2.3999999999999995,
+    "scale": 1.4400000000000004
+  },
+  "lamp": {
+    "position": [
+      8.438281799299958,
+      0,
+      -4.040655931021023
+    ],
+    "scale": 0.7199999999999998
+  },
+  "props": [
+    {
+      "id": "keyboard",
+      "position": [
+        0.040108894305394216,
+        0,
+        3.7137408940119876
+      ],
+      "rotationY": 0.03,
+      "scale": 1.08
+    },
+    {
+      "id": "mouse",
+      "position": [
+        2.779551215774031,
+        0,
+        3.5514786781823093
+      ],
+      "rotationY": 0
+    },
+    {
+      "id": "mug",
+      "position": [
+        -7.801515847831214,
+        0,
+        -4.057992995290316
+      ],
+      "rotationY": -2.4499999999999993,
+      "scale": 1.5200000000000005
+    },
+    {
+      "id": "phone",
+      "position": [
+        -2.7878629387795613,
+        0.0583972439018563,
+        -0.10207969805214034
+      ],
+      "rotationY": 0.5
+    },
+    {
+      "id": "pen1",
+      "position": [
+        3.9,
+        0,
+        2.7
+      ],
+      "rotationY": 0.35
+    },
+    {
+      "id": "pen2",
+      "position": [
+        4.4,
+        0,
+        3
+      ],
+      "rotationY": 0.15
+    },
+    {
+      "id": "pen3",
+      "position": [
+        4.9,
+        0,
+        3.5
+      ],
+      "rotationY": -0.45
+    }
+  ],
+  "lighting": {
+    "key": 34,
+    "hemisphere": 1.35,
+    "ambient": 0.42,
+    "fill": 1.75,
+    "wallGlow": 9.1,
+    "exposure": 1.12
+  },
+  "ui": {
+    "bubbleDelaySec": 0.6,
+    "bubbleMaxWidthPx": 280,
+    "bubbleImageMaxHpx": 140
+  },
+  "itemScales": {
+    "sticky": 1,
+    "document": 1,
+    "tile": 1,
+    "tube": 1,
+    "card": 1
+  },
+  "frostBlur": 0.45,
+  "slotOverrides": {}
+}

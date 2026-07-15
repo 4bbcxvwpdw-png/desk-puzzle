@@ -1,0 +1,29 @@
+{
+  "surfaces": {
+    "desk": {
+      "color": "desk.color.jpg",
+      "normal": "desk.normal.jpg",
+      "roughness": "desk.roughness.jpg",
+      "repeat": [4.7, 2.5]
+    },
+    "skirt": {
+      "color": "skirt.color.jpg",
+      "normal": "skirt.normal.jpg",
+      "roughness": "skirt.roughness.jpg",
+      "repeat": [4.7, 1]
+    },
+    "cork": {
+      "color": "cork.color.jpg",
+      "normal": "cork.normal.jpg",
+      "roughness": "cork.roughness.jpg",
+      "repeat": [3, 2]
+    },
+    "slideBox": {
+      "normal": "slideBox.normal.jpg",
+      "roughness": "slideBox.roughness.jpg",
+      "repeat": [2, 1]
+    }
+  },
+  "environment": "env.hdr",
+  "environmentIntensity": 0
+}
