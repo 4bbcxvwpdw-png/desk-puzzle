@@ -1,6 +1,12 @@
 {
-  "current": "sample-001",
+  "current": "path-001",
   "puzzles": [
+    {
+      "id": "path-001",
+      "title": "The Path Bench",
+      "date": "2026-07-15",
+      "file": "path-001.json"
+    },
     {
       "id": "sample-001",
       "title": "The Daily Desk",

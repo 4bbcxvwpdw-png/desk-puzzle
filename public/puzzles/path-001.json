@@ -1,0 +1,154 @@
+{
+  "id": "path-001",
+  "title": "The Path Bench",
+  "date": "2026-07-15",
+  "groups": [
+    {
+      "id": "g-necrosis",
+      "name": "Patterns of necrosis",
+      "tier": 1,
+      "explanation": "Coagulative, liquefactive, caseous, and fibrinoid are the classic morphologic patterns of necrosis. Caseous points straight to TB — the same tell as the Langhans giant cell two groups over.",
+      "itemIds": ["coag-slide", "liquefactive", "caseous", "fibrinoid"]
+    },
+    {
+      "id": "g-adaptation",
+      "name": "Reversible cellular adaptations",
+      "tier": 2,
+      "explanation": "Hyperplasia, hypertrophy, atrophy, and metaplasia are the four reversible cellular adaptations. Dysplasia is the tempting fifth, but it's disordered precancerous growth, not an adaptation — so it isn't here.",
+      "itemIds": ["metaplasia-slide", "hyperplasia", "hypertrophy", "atrophy"]
+    },
+    {
+      "id": "g-bodies",
+      "name": "Eponymous “bodies”",
+      "tier": 3,
+      "explanation": "Mallory-Denk, Councilman, Russell, and psammoma are all named “bodies.” Councilman is an apoptotic hepatocyte, so it's easy to misfile under cell death instead of here.",
+      "itemIds": ["psammoma-slide", "mallory", "councilman", "russell"]
+    },
+    {
+      "id": "g-cells",
+      "name": "Cells named for their look",
+      "tier": 4,
+      "explanation": "Reed-Sternberg, CMV owl-eye, Anitschkow, and Langhans are all identified on sight. Reed-Sternberg is itself described as “owl-eye,” which is the whole trap with the CMV inclusion.",
+      "itemIds": ["rs-slide", "owleye", "anitschkow", "langhans"]
+    }
+  ],
+  "items": [
+    {
+      "id": "coag-slide",
+      "label": "Renal infarct slide",
+      "zone": "rack",
+      "scope": { "image": "images/path-001/coagulative-renal-infarct.jpg" },
+      "info": { "title": "Kidney — wedge infarct", "text": "Anucleate ‘ghost’ cells; tissue architecture preserved. Which necrosis pattern?" }
+    },
+    {
+      "id": "liquefactive",
+      "label": "Liquefactive necrosis",
+      "zone": "corkboard",
+      "appearance": { "color": "#f6d64a" },
+      "info": { "title": "Liquefactive necrosis", "text": "Enzymatic digestion to a soft, liquid mass — brain infarcts and abscesses." }
+    },
+    {
+      "id": "caseous",
+      "label": "Caseous necrosis",
+      "zone": "folder",
+      "appearance": { "color": "#f4a259" },
+      "info": { "title": "Caseous necrosis", "text": "‘Cheese-like’ debris inside a granuloma — the TB signature." }
+    },
+    {
+      "id": "fibrinoid",
+      "label": "Fibrinoid necrosis",
+      "zone": "tubes",
+      "appearance": { "color": "#ef9a9a" },
+      "analyzer": { "lines": ["Pattern: fibrinoid", "Vessel walls + immune complexes"] },
+      "info": { "title": "Fibrinoid necrosis", "text": "Bright pink protein in vessel walls — vasculitis and malignant hypertension." }
+    },
+
+    {
+      "id": "metaplasia-slide",
+      "label": "Barrett esophagus slide",
+      "zone": "rack",
+      "scope": { "image": "images/path-001/barrett-metaplasia.jpg" },
+      "info": { "title": "Distal esophagus biopsy", "text": "Goblet cells where squamous epithelium should be (Barrett). What adaptation?" }
+    },
+    {
+      "id": "hyperplasia",
+      "label": "Hyperplasia",
+      "zone": "corkboard",
+      "appearance": { "color": "#7fc6e8" },
+      "info": { "title": "Hyperplasia", "text": "More cells — an increase in cell number." }
+    },
+    {
+      "id": "hypertrophy",
+      "label": "Hypertrophy",
+      "zone": "folder",
+      "appearance": { "color": "#b39ddb" },
+      "info": { "title": "Hypertrophy", "text": "Bigger cells — an increase in cell size, no new cells." }
+    },
+    {
+      "id": "atrophy",
+      "label": "Atrophy",
+      "zone": "tubes",
+      "appearance": { "color": "#80cbc4" },
+      "analyzer": { "lines": ["Adaptation: atrophy", "↓ cell size / number"] },
+      "info": { "title": "Atrophy", "text": "Shrinkage — reduced cell size and number." }
+    },
+
+    {
+      "id": "psammoma-slide",
+      "label": "Psammoma body slide",
+      "zone": "rack",
+      "scope": { "image": "images/path-001/psammoma-thyroid.jpg" },
+      "info": { "title": "Thyroid — papillary lesion", "text": "Laminated, concentric calcified whorls. Name the structure." }
+    },
+    {
+      "id": "mallory",
+      "label": "Mallory-Denk body",
+      "zone": "corkboard",
+      "appearance": { "color": "#ef9a9a" },
+      "info": { "title": "Mallory-Denk body", "text": "Ropey pink keratin clumps in hepatocytes — alcoholic / steatohepatitis." }
+    },
+    {
+      "id": "councilman",
+      "label": "Councilman body",
+      "zone": "folder",
+      "appearance": { "color": "#80cbc4" },
+      "info": { "title": "Councilman body", "text": "A single apoptotic hepatocyte — viral hepatitis, yellow fever." }
+    },
+    {
+      "id": "russell",
+      "label": "Russell body",
+      "zone": "deskCards",
+      "appearance": { "color": "#f6d64a" },
+      "info": { "title": "Russell body", "text": "A plasma cell stuffed with immunoglobulin." }
+    },
+
+    {
+      "id": "rs-slide",
+      "label": "Reed-Sternberg slide",
+      "zone": "rack",
+      "scope": { "image": "images/path-001/reed-sternberg.jpg" },
+      "info": { "title": "Lymph node", "text": "Large binucleate ‘owl-eye’ giant cell in mixed inflammation. Name the cell." }
+    },
+    {
+      "id": "owleye",
+      "label": "CMV owl-eye inclusion",
+      "zone": "corkboard",
+      "appearance": { "color": "#9bd67d" },
+      "info": { "title": "CMV owl-eye inclusion", "text": "Enlarged cell with a basophilic intranuclear inclusion and a clear halo." }
+    },
+    {
+      "id": "anitschkow",
+      "label": "Anitschkow cell",
+      "zone": "folder",
+      "appearance": { "color": "#f28ab2" },
+      "info": { "title": "Anitschkow cell", "text": "‘Caterpillar’ nucleus — the reactive cell of rheumatic carditis (Aschoff bodies)." }
+    },
+    {
+      "id": "langhans",
+      "label": "Langhans giant cell",
+      "zone": "deskCards",
+      "appearance": { "color": "#9bd67d" },
+      "info": { "title": "Langhans giant cell", "text": "Multinucleate cell with nuclei in a peripheral horseshoe — granulomas (TB, sarcoid). Not the Langerhans dendritic cell." }
+    }
+  ]
+}
